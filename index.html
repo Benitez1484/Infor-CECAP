@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CECAP - Presentación Interactiva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #1a1a2e;
+        }
+        
+        /* Keyframe Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        @keyframes slideInFromBottom {
+            from {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes rotateIn {
+            from {
+                opacity: 0;
+                transform: rotate(-180deg) scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: rotate(0) scale(1);
+            }
+        }
+        
+        @keyframes progressBar {
+            from {
+                width: 0;
+            }
+            to {
+                width: var(--progress-width);
+            }
+        }
+        
+        .presentation-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+        
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+        
+        /* Animated elements */
+        .animate-in {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .animate-delay-1 {
+            animation-delay: 0.2s;
+            opacity: 0;
+        }
+        
+        .animate-delay-2 {
+            animation-delay: 0.4s;
+            opacity: 0;
+        }
+        
+        .animate-delay-3 {
+            animation-delay: 0.6s;
+            opacity: 0;
+        }
+        
+        .animate-delay-4 {
+            animation-delay: 0.8s;
+            opacity: 0;
+        }
+        
+        .slide-content {
+            max-width: 1400px;
+            width: 90%;
+            height: 90%;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 30px 90px rgba(0,0,0,0.3);
+            padding: 80px;
+            overflow-y: auto;
+            position: relative;
+            animation: scaleIn 0.6s ease-out;
+        }
+        
+        /* Smooth scrollbar */
+        .slide-content::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .slide-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .slide-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+        
+        .slide-content::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+        
+        /* Portada */
+        .slide-portada {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .slide-portada.with-background {
+            background-image: url('fondo.JPG');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .slide-portada.with-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.15);
+            z-index: 0;
+        }
+        
+        .slide-portada.with-background .slide-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .portada-content {
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+        
+        .portada-logo {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 90px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+            animation: rotateIn 1s ease-out, float 3s ease-in-out infinite 1s;
+            padding: 16px;
+        }
+        
+        .portada-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .portada-title {
+            font-size: 6em;
+            font-weight: 900;
+            margin-bottom: 30px;
+            letter-spacing: 5px;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+        
+        .portada-subtitle {
+            font-size: 2.5em;
+            font-weight: 300;
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease-out 0.5s backwards;
+        }
+        
+        .portada-description {
+            font-size: 1.5em;
+            opacity: 0.9;
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease-out 0.7s backwards;
+        }
+        
+        /* Título de slides */
+        .slide-title {
+            font-size: 3.5em;
+            color: #667eea;
+            margin-bottom: 50px;
+            text-align: center;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 6px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+        }
+        
+        /* Grid de estadísticas */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 60px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+            transform: translateY(0);
+            transition: all 0.4s cubic-bezier(0.4, 0.0, 0.2, 1);
+            animation: scaleIn 0.6s ease-out backwards;
+        }
+        
+        .stat-box:nth-child(1) { animation-delay: 0.1s; }
+        .stat-box:nth-child(2) { animation-delay: 0.2s; }
+        .stat-box:nth-child(3) { animation-delay: 0.3s; }
+        .stat-box:nth-child(4) { animation-delay: 0.4s; }
+        .stat-box:nth-child(5) { animation-delay: 0.5s; }
+        .stat-box:nth-child(6) { animation-delay: 0.6s; }
+        
+        .stat-box:hover {
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 25px 60px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stat-number {
+            font-size: 4.5em;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+        
+        .stat-label {
+            font-size: 1.4em;
+            font-weight: 300;
+        }
+        
+        /* Claridad Vocacional */
+        .clarity-container {
+            text-align: center;
+            margin-top: 50px;
+        }
+        
+        .clarity-question {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+        
+        .clarity-results {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 80px;
+            margin: 60px 0;
+        }
+        
+        .clarity-box {
+            text-align: center;
+        }
+        
+        .clarity-answer {
+            font-size: 8em;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        
+        .clarity-answer.si {
+            color: #667eea;
+        }
+        
+        .clarity-answer.no {
+            color: #ccc;
+        }
+        
+        .clarity-percentage {
+            font-size: 2em;
+            color: #666;
+        }
+        
+        .centers-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 60px;
+        }
+        
+        .center-box {
+            background: white;
+            border: 3px solid #667eea;
+            padding: 40px 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .center-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .center-percentage {
+            font-size: 3.5em;
+            font-weight: 900;
+            color: #667eea;
+        }
+        
+        /* Skills */
+        .skills-container {
+            margin-top: 50px;
+        }
+        
+        .skill-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 40px;
+            margin: 15px 0;
+            background: linear-gradient(90deg, #f8f9fa 0%, #ffffff 100%);
+            border-left: 6px solid #667eea;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .skill-row:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+        }
+        
+        .skill-name {
+            font-size: 1.5em;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .skill-bar-container {
+            flex: 1;
+            max-width: 400px;
+            margin: 0 40px;
+        }
+        
+        .skill-bar {
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .skill-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 15px;
+            transition: width 1s ease;
+        }
+        
+        .skill-percentage {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            min-width: 80px;
+            text-align: right;
+        }
+        
+        /* Gender */
+        .gender-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 50px;
+            margin-top: 60px;
+        }
+        
+        .gender-box {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+        
+        .gender-box.women {
+            border-top: 8px solid #ff6b9d;
+        }
+        
+        .gender-box.men {
+            border-top: 8px solid #4facfe;
+        }
+        
+        .gender-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .gender-title {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .gender-title.women {
+            color: #ff6b9d;
+        }
+        
+        .gender-title.men {
+            color: #4facfe;
+        }
+        
+        .gender-item {
+            font-size: 1.5em;
+            margin: 20px 0;
+            padding-left: 30px;
+            position: relative;
+        }
+        
+        .gender-item::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+        
+        /* Cursos preferidos */
+        .courses-showcase {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 80px;
+        }
+        
+        .course-card-large {
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+            transform: scale(1);
+            transition: transform 0.3s ease;
+        }
+        
+        .course-card-large:hover {
+            transform: scale(1.05);
+        }
+        
+        .course-percentage-large {
+            font-size: 6em;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        
+        .course-name-large {
+            font-size: 2em;
+            font-weight: 300;
+            text-align: center;
+        }
+        
+        /* Próximo año */
+        .next-year-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 80px;
+            border-radius: 30px;
+            margin-top: 60px;
+            color: white;
+        }
+        
+        .next-year-title {
+            font-size: 4em;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .next-year-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 50px;
+        }
+        
+        .next-year-box {
+            text-align: center;
+            background: rgba(255,255,255,0.15);
+            padding: 50px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .next-year-number {
+            font-size: 5em;
+            font-weight: 900;
+            margin-bottom: 20px;
+        }
+        
+        .next-year-label {
+            font-size: 1.8em;
+        }
+        
+        /* Program details */
+        .program-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 50px;
+        }
+        
+        .program-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 40px;
+            border-radius: 20px;
+            border-left: 6px solid #667eea;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        
+        .program-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .program-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .program-description {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #555;
+        }
+        
+        /* Controles de navegación */
+        .nav-controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+        
+        .nav-btn {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .slide-counter {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #667eea;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: rgba(255,255,255,0.2);
+            z-index: 1000;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        
+        /* Lista con bullets personalizados */
+        .custom-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+        }
+        
+        .custom-list li {
+            font-size: 1.4em;
+            padding: 20px 20px 20px 60px;
+            margin: 15px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            position: relative;
+        }
+        
+        .custom-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 20px;
+            color: #667eea;
+            font-weight: 900;
+            font-size: 1.5em;
+        }
+        
+        /* Evaluation slide */
+        .evaluation-highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 60px;
+            border-radius: 30px;
+            text-align: center;
+            color: white;
+            margin: 40px 0;
+        }
+        
+        .eval-title {
+            font-size: 3em;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+        
+        .eval-score {
+            font-size: 8em;
+            font-weight: 900;
+            margin: 20px 0;
+        }
+        
+        .eval-subtitle {
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .slide-content {
+                padding: 60px;
+            }
+            
+            .portada-title {
+                font-size: 4.5em;
+            }
+            
+            .slide-title {
+                font-size: 2.8em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .skill-bar-container {
+                max-width: 300px;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .slide-content {
+                padding: 50px;
+            }
+            
+            .portada-title {
+                font-size: 4em;
+            }
+            
+            .portada-subtitle {
+                font-size: 2em;
+            }
+            
+            .stat-number {
+                font-size: 3.5em;
+            }
+            
+            .course-card-large {
+                width: 300px;
+                height: 300px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .slide-content {
+                padding: 30px;
+                width: 95%;
+                height: 95%;
+                border-radius: 20px;
+            }
+            
+            .portada-logo {
+                width: 150px !important;
+                height: 150px !important;
+                font-size: 60px;
+            }
+            
+            .portada-title {
+                font-size: 2.5em;
+                letter-spacing: 2px;
+            }
+            
+            .portada-subtitle {
+                font-size: 1.5em;
+            }
+            
+            .portada-description {
+                font-size: 1.2em;
+            }
+            
+            .slide-title {
+                font-size: 1.8em;
+                margin-bottom: 30px;
+            }
+            
+            .stats-grid,
+            .centers-grid,
+            .gender-grid,
+            .program-grid,
+            .next-year-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .stat-box {
+                padding: 30px 20px;
+            }
+            
+            .stat-number {
+                font-size: 3em;
+            }
+            
+            .courses-showcase {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+            
+            .course-card-large {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .skill-row {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+            
+            .skill-bar-container {
+                max-width: 100%;
+                margin: 0;
+            }
+            
+            .skill-percentage {
+                text-align: center;
+            }
+            
+            .nav-controls {
+                bottom: 20px;
+            }
+            
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2em;
+            }
+            
+            .slide-counter {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+            
+            /* Mission and Vision responsive */
+            .portada-content > div[style*="grid-template-columns"] {
+                grid-template-columns: 1fr !important;
+                gap: 20px !important;
+            }
+            
+            .portada-content > div > div {
+                padding: 25px !important;
+            }
+            
+            .portada-content > div > div h2 {
+                font-size: 1.8em !important;
+            }
+            
+            .portada-content > div > div h3 {
+                font-size: 0.9em !important;
+            }
+            
+            .portada-content > div > div p {
+                font-size: 0.95em !important;
+            }
+            
+            .portada-content h1 {
+                font-size: 2.5em !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .slide-content {
+                padding: 20px;
+            }
+            
+            .portada-title {
+                font-size: 2em;
+            }
+            
+            .portada-subtitle {
+                font-size: 1.2em;
+            }
+            
+            .slide-title {
+                font-size: 1.5em;
+            }
+            
+            .clarity-answer {
+                font-size: 5em;
+            }
+            
+            .eval-score {
+                font-size: 5em;
+            }
+        }
+        
+        /* Touch device optimization */
+        @media (hover: none) and (pointer: coarse) {
+            .stat-box:active,
+            .course-card-large:active,
+            .nav-btn:active {
+                transform: scale(0.95);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="presentation-container">
+        <!-- Slide 1: Portada -->
+        <div class="slide active slide-portada with-background">
+            <div class="slide-content portada-content" style="background: transparent; box-shadow: none; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px;">
+                <div style="width: 200px; height: 200px; margin: 0 auto 30px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 15px 50px rgba(0,0,0,0.2); overflow: hidden; padding: 16px;">
+                    <img src="logo.png" alt="CECAP Logo" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.style.display='none'; this.parentElement.innerHTML='🎓';">
+                </div>
+                <h1 style="font-size: 3.5em; color: white; font-weight: 700; margin-bottom: 50px; letter-spacing: 0; text-shadow: 2px 2px 8px rgba(0,0,0,0.5);">Centro de Capacitación CECAP</h1>
+                
+                <!-- Misión y Visión -->
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; margin-top: 20px; width: 100%;">
+                    <div style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); padding: 35px; border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); text-align: left; border: 1px solid rgba(255,255,255,0.3);">
+                        <h3 style="font-size: 0.9em; color: #666; margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 1px; font-weight: 500;">¿Qué hacemos?</h3>
+                        <h2 style="font-size: 2em; color: #1a3a6b; font-weight: 700; margin-bottom: 20px; text-align: center;">MISIÓN</h2>
+                        <p style="font-size: 0.95em; line-height: 1.65; color: #333; text-align: justify; font-weight: 400;">
+                            El Centro de Capacitación «CECAP» es un centro de educación que provee oportunidades a la población de Santa Cruz La Laguna y pueblos circunvecinos, para que aprendan nuevas habilidades y así mejoren la vida, la economía y las oportunidades para las generaciones.
+                        </p>
+                    </div>
+                    
+                    <div style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); padding: 35px; border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); text-align: left; border: 1px solid rgba(255,255,255,0.3);">
+                        <h3 style="font-size: 0.9em; color: #666; margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 1px; font-weight: 500;">¿A dónde queremos llegar?</h3>
+                        <h2 style="font-size: 2em; color: #1a3a6b; font-weight: 700; margin-bottom: 20px; text-align: center;">VISIÓN</h2>
+                        <p style="font-size: 0.95em; line-height: 1.65; color: #333; text-align: justify; font-weight: 400;">
+                            Que todas las personas de Santa Cruz La Laguna y pueblos circunvecinos, tengan la oportunidad de aprender nuevas habilidades técnicas, para obtener un trabajo significativo y así tener una comunidad más próspera.
+                        </p>
+                    </div>
+                </div>
+                
+                <p style="font-size: 1.3em; margin-top: 40px; color: white; font-weight: 600; text-shadow: 1px 1px 6px rgba(0,0,0,0.5);">Análisis Integral - Encuesta Post-Conferencia "Construyendo Futuro"</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Perfil de la Encuesta -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Perfil de la Encuesta</h2>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number">41</div>
+                        <div class="stat-label">Estudiantes</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">4</div>
+                        <div class="stat-label">Instituciones Administrativas</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">61%</div>
+                        <div class="stat-label">Mujeres</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">39%</div>
+                        <div class="stat-label">Hombres</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">9.5/10</div>
+                        <div class="stat-label">Satisfacción Promedio</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">92.7%</div>
+                        <div class="stat-label">Interés en Becas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Claridad Vocacional -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Claridad Vocacional</h2>
+                <div class="clarity-container">
+                    <p class="clarity-question">¿Sientes que ahora tienes mayor claridad sobre tus intereses y habilidades?</p>
+                    <p style="font-size: 1.8em; color: #667eea; font-weight: 600; margin-bottom: 40px;">La interpretación fue altamente efectiva.</p>
+                    
+                    <div class="clarity-results">
+                        <div class="clarity-box">
+                            <div class="clarity-answer si">SÍ</div>
+                            <div class="clarity-percentage">38 participantes<br>(92.7%)</div>
+                        </div>
+                        <div style="font-size: 4em; color: #ddd;">|</div>
+                        <div class="clarity-box">
+                            <div class="clarity-answer no">NO</div>
+                            <div class="clarity-percentage">3 participantes<br>(7.3%)</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="font-size: 2.5em; margin: 60px 0 30px 0; color: #333;">Por Cada Centro</h3>
+                    <div class="centers-grid">
+                        <div class="center-box">
+                            <div class="center-name">INEB<br>Santa Cruz</div>
+                            <div class="center-percentage">93.8%</div>
+                        </div>
+                        <div class="center-box">
+                            <div class="center-name">Telesecundaria<br>Tzununá</div>
+                            <div class="center-percentage">90%</div>
+                        </div>
+                        <div class="center-box">
+                            <div class="center-name">IMBA<br>Tzunanchaj</div>
+                            <div class="center-percentage">100%</div>
+                        </div>
+                        <div class="center-box">
+                            <div class="center-name">Telesecundaria<br>Jaibalito</div>
+                            <div class="center-percentage">87.5%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Habilidades Más Importantes -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Habilidades Más Importantes</h2>
+                <h3 style="text-align: center; font-size: 2em; color: #666; margin-bottom: 40px;">Top 10 Habilidades por Estudiantes</h3>
+                <div class="skills-container">
+                    <div class="skill-row">
+                        <span class="skill-name">Cocina Guatemalteca /Internacional</span>
+                        <div class="skill-bar-container">
+                            <div class="skill-bar">
+                                <div class="skill-bar-fill" style="width: 61%"></div>
+                            </div>
+                        </div>
+                        <span class="skill-percentage">61%</span>
+                    </div>
+                    <div class="skill-row">
+                        <span class="skill-name">Hablar inglés/idiomas</span>
+                        <div class="skill-bar-container">
+                            <div class="skill-bar">
+                                <div class="skill-bar-fill" style="width: 41.5%"></div>
+                            </div>
+                        </div>
+                        <span class="skill-percentage">41.5%</span>
+                    </div>
+                    <div class="skill-row">
+                        <span class="skill-name">Emprendimientos/productos propios</span>
+                        <div class="skill-bar-container">
+                            <div class="skill-bar">
+                                <div class="skill-bar-fill" style="width: 34.1%"></div>
+                            </div>
+                        </div>
+                        <span class="skill-percentage">34.1%</span>
+                    </div>
+                    <div class="skill-row">
+                        <span class="skill-name">Repostería/panadería</span>
+                        <div class="skill-bar-container">
+                            <div class="skill-bar">
+                                <div class="skill-bar-fill" style="width: 31.7%"></div>
+                            </div>
+                        </div>
+                        <span class="skill-percentage">31.7%</span>
+                    </div>
+                    <div class="skill-row">
+                        <span class="skill-name">Diseñar y coser ropa</span>
+                        <div class="skill-bar-container">
+                            <div class="skill-bar">
+                                <div class="skill-bar-fill" style="width: 29.3%"></div>
+                            </div>
+                        </div>
+                        <span class="skill-percentage">29.3%</span>
+                    </div>
+                    <div class="skill-row">
+                        <span class="skill-name">Computación/Office</span>
+                        <div class="skill-bar-container">
+                            <div class="skill-bar">
+                                <div class="skill-bar-fill" style="width: 29.3%"></div>
+                            </div>
+                        </div>
+                        <span class="skill-percentage">29.3%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Áreas de Aprendizaje por Género -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Áreas de Aprendizaje por Género</h2>
+                <div class="gender-grid">
+                    <div class="gender-box women">
+                        <div class="gender-icon">👩</div>
+                        <h3 class="gender-title women">Mujeres Destacan</h3>
+                        <div class="gender-item">Corte y confección <strong>+48%</strong></div>
+                        <div class="gender-item">Repostería <strong>+23%</strong></div>
+                    </div>
+                    <div class="gender-box men">
+                        <div class="gender-icon">👨</div>
+                        <h3 class="gender-title men">Hombres Destacan</h3>
+                        <div class="gender-item">Programación <strong>+29%</strong></div>
+                        <div class="gender-item">Computación <strong>+16%</strong></div>
+                    </div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 50px; border-radius: 20px; margin-top: 50px;">
+                    <h3 style="color: #667eea; font-size: 2.2em; margin-bottom: 30px; text-align: center;">Por Centro Educativo - Cocina</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px; font-size: 1.4em;">
+                        <div style="background: white; padding: 25px; border-radius: 10px; text-align: center;">
+                            <strong>INEB:</strong> 50%
+                        </div>
+                        <div style="background: white; padding: 25px; border-radius: 10px; text-align: center;">
+                            <strong>Telesecundaria Tzununá:</strong> 40%
+                        </div>
+                        <div style="background: white; padding: 25px; border-radius: 10px; text-align: center;">
+                            <strong>IMBA:</strong> 57%
+                        </div>
+                        <div style="background: white; padding: 25px; border-radius: 10px; text-align: center;">
+                            <strong>Telesecundaria Jaibalito:</strong> 37%
+                        </div>
+                    </div>
+                    <p style="margin-top: 30px; font-style: italic; color: #666; font-size: 1.3em; text-align: center;">Textiles y tecnología también varían por centro</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Cursos Preferidos -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Cursos Preferidos</h2>
+                <div class="courses-showcase">
+                    <div class="course-card-large">
+                        <div class="course-percentage-large">29.3%</div>
+                        <div class="course-name-large">Corte<br>Confección</div>
+                    </div>
+                    <div class="course-card-large">
+                        <div class="course-percentage-large">24.4%</div>
+                        <div class="course-name-large">Gastronomía<br>/Cocina</div>
+                    </div>
+                    <div class="course-card-large">
+                        <div class="course-percentage-large">19.5%</div>
+                        <div class="course-name-large">Repostería/<br>Panadería</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Próximos Estudios -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Próximos Estudios</h2>
+                <div class="next-year-container">
+                    <div class="next-year-title">PRÓXIMO AÑO</div>
+                    <div class="next-year-grid">
+                        <div class="next-year-box">
+                            <div class="next-year-number">53.7%</div>
+                            <div class="next-year-label">Carrera<br>Técnica</div>
+                        </div>
+                        <div class="next-year-box">
+                            <div class="next-year-number">36.6%</div>
+                            <div class="next-year-label">Bachillerato</div>
+                        </div>
+                        <div class="next-year-box">
+                            <div class="next-year-number">9.7%</div>
+                            <div class="next-year-label">Curso/<br>Taller</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Becas y Carreras -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Becas y Carreras CECAP</h2>
+                <div class="courses-showcase">
+                    <div class="course-card-large" style="width: 280px; height: 280px;">
+                        <div class="course-percentage-large" style="font-size: 4.5em;">28.2%</div>
+                        <div class="course-name-large" style="font-size: 1.6em;">Corte<br>Confección</div>
+                    </div>
+                    <div class="course-card-large" style="width: 280px; height: 280px;">
+                        <div class="course-percentage-large" style="font-size: 4.5em;">20.5%</div>
+                        <div class="course-name-large" style="font-size: 1.6em;">Gastronomía/<br>Culinaria</div>
+                    </div>
+                    <div class="course-card-large" style="width: 280px; height: 280px;">
+                        <div class="course-percentage-large" style="font-size: 4.5em;">10.3%</div>
+                        <div class="course-name-large" style="font-size: 1.6em;">Repostería/<br>Panadería</div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: center; gap: 40px; margin-top: 60px;">
+                    <div class="course-card-large" style="width: 250px; height: 250px;">
+                        <div class="course-percentage-large" style="font-size: 4em;">7.7%</div>
+                        <div class="course-name-large" style="font-size: 1.4em;">Perito<br>Contador</div>
+                    </div>
+                    <div class="course-card-large" style="width: 250px; height: 250px;">
+                        <div class="course-percentage-large" style="font-size: 4em;">5.1%</div>
+                        <div class="course-name-large" style="font-size: 1.4em;">Secretariado<br>Bilingüe</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Tipos de Cursos CECAP -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Tipos de Cursos CECAP</h2>
+                <p style="font-size: 1.6em; text-align: center; margin-bottom: 40px; color: #666;">Ofrece formación técnica y práctica en:</p>
+                <div class="program-grid">
+                    <div class="program-card">
+                        <div class="program-icon">🍳</div>
+                        <div class="program-title">Gastronomía</div>
+                        <div class="program-description">Cocina guatemalteca, internacional, panadería, repostería, dietética, comida rápida</div>
+                    </div>
+                    <div class="program-card">
+                        <div class="program-icon">🎨</div>
+                        <div class="program-title">Artesanía y Arte</div>
+                        <div class="program-description">Corte y confección, bordado, joyería, bisutería, pintura, textiles tradicionales</div>
+                    </div>
+                    <div class="program-card">
+                        <div class="program-icon">🔧</div>
+                        <div class="program-title">Industria y Técnica</div>
+                        <div class="program-description">Carpintería, reparación de electrodomésticos, energía solar</div>
+                    </div>
+                    <div class="program-card">
+                        <div class="program-icon">🌍</div>
+                        <div class="program-title">Idiomas</div>
+                        <div class="program-description">Inglés (básico, intermedio, especializado), español para kaqchikel-hablantes</div>
+                    </div>
+                    <div class="program-card">
+                        <div class="program-icon">💅</div>
+                        <div class="program-title">Estética y Bienestar</div>
+                        <div class="program-description">Manicure, pedicure, masajes relajantes</div>
+                    </div>
+                    <div class="program-card">
+                        <div class="program-icon">🏨</div>
+                        <div class="program-title">Turismo y Servicios</div>
+                        <div class="program-description">Guía de turismo local, atención al cliente</div>
+                    </div>
+                    <div class="program-card">
+                        <div class="program-icon">💻</div>
+                        <div class="program-title">Computación</div>
+                        <div class="program-description">Básica e intermedia</div>
+                    </div>
+                    <div class="program-card">
+                        <div class="program-icon">💼</div>
+                        <div class="program-title">Gestión de Negocios</div>
+                        <div class="program-description">Facturación, marketing digital, finanzas, emprendimiento</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Programa Culinaria Profesional -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Programa de Culinaria Profesional</h2>
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 50px; border-radius: 20px; color: white; margin-bottom: 40px;">
+                    <p style="font-size: 1.6em; line-height: 1.8; text-align: center;">El programa de Culinaria Profesional no se limita solo a cocinar, sino que ofrece una <strong>formación integral</strong> que combina el arte gastronómico con conocimientos técnicos y académicos esenciales.</p>
+                </div>
+                
+                <h3 style="color: #667eea; font-size: 2.2em; margin-bottom: 25px;">🎯 Objetivo General</h3>
+                <p style="font-size: 1.4em; line-height: 1.8; color: #555; margin-bottom: 40px;">Desarrollar competencias profesionales en técnicas culinarias, manejo de equipos, normas de seguridad e higiene, y atención al cliente, permitiendo a los estudiantes integrarse eficazmente al sector gastronómico.</p>
+                
+                <div class="gender-grid" style="margin-top: 50px;">
+                    <div style="background: #f8f9fa; padding: 40px; border-radius: 20px; border-left: 6px solid #667eea;">
+                        <h4 style="color: #667eea; font-size: 1.8em; margin-bottom: 25px;">Objetivo Específico</h4>
+                        <ul class="custom-list">
+                            <li>Aplicar técnicas culinarias profesionales</li>
+                            <li>Gestionar recursos en la cocina</li>
+                            <li>Implementar normas de higiene</li>
+                            <li>Trabajo en equipo efectivo</li>
+                            <li>Fomentar innovación y creatividad</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 40px; border-radius: 20px; border-left: 6px solid #764ba2;">
+                        <h4 style="color: #764ba2; font-size: 1.8em; margin-bottom: 25px;">Cursos Complementarios</h4>
+                        <ul class="custom-list">
+                            <li>Matemáticas</li>
+                            <li>Inglés</li>
+                            <li>Contabilidad</li>
+                            <li>Computación</li>
+                            <li>Recursos Digitales</li>
+                            <li>Talleres especializados</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Beneficios y Modalidades -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Beneficios y Modalidades</h2>
+                <div class="program-grid">
+                    <div class="program-card" style="text-align: center;">
+                        <div class="program-icon">📜</div>
+                        <div class="program-title">Certificación</div>
+                        <div class="program-description">Certificación al finalizar</div>
+                    </div>
+                    <div class="program-card" style="text-align: center;">
+                        <div class="program-icon">👨‍🏫</div>
+                        <div class="program-title">Docentes</div>
+                        <div class="program-description">Docentes especializados</div>
+                    </div>
+                    <div class="program-card" style="text-align: center;">
+                        <div class="program-icon">💼</div>
+                        <div class="program-title">Empleo</div>
+                        <div class="program-description">Posibilidad de empleo o emprendimiento</div>
+                    </div>
+                    <div class="program-card" style="text-align: center;">
+                        <div class="program-icon">🎓</div>
+                        <div class="program-title">Becas</div>
+                        <div class="program-description">Becas técnicas disponibles</div>
+                    </div>
+                    <div class="program-card" style="text-align: center;">
+                        <div class="program-icon">🎪</div>
+                        <div class="program-title">Eventos</div>
+                        <div class="program-description">Participación en ferias y eventos</div>
+                    </div>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 60px; border-radius: 30px; margin-top: 60px; text-align: center; color: white;">
+                    <h3 style="font-size: 3em; margin-bottom: 20px;">📚 Modalidad</h3>
+                    <p style="font-size: 2em; line-height: 1.8;">Mayormente presencial<br>Algunos cursos complementados con materiales digitales</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Becas CECAP -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Becas CECAP</h2>
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 80px; border-radius: 30px; text-align: center; color: white; margin-bottom: 50px;">
+                    <h3 style="font-size: 3.5em; margin-bottom: 30px; font-weight: 700;">Pueden Aplicar</h3>
+                    <p style="font-size: 2.5em; line-height: 1.8;">Residentes de<br><strong>Santa Cruz La Laguna y Caseríos</strong></p>
+                </div>
+                
+                <h3 style="color: #667eea; font-size: 2.5em; margin-bottom: 30px;">🎯 Objetivos Específicos</h3>
+                <ul class="custom-list">
+                    <li>Aplicar técnicas culinarias profesionales en la elaboración y presentación de alimentos</li>
+                    <li>Gestionar adecuadamente los recursos en la cocina</li>
+                    <li>Implementar normas de higiene y seguridad alimentaria</li>
+                    <li>Desarrollar habilidades de trabajo en equipo, comunicación y resolución de problemas</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 13: Duración, Costos y Requisitos -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Duración, Costos y Requisitos</h2>
+                <div class="stats-grid">
+                    <div class="stat-box" style="padding: 60px 40px;">
+                        <div style="font-size: 4em; margin-bottom: 20px;">📅</div>
+                        <div class="stat-label" style="font-size: 1.8em; margin-bottom: 25px;">Duración</div>
+                        <div style="font-size: 1.3em; line-height: 2;">
+                            <strong>Cortos:</strong> 3-4 meses<br>
+                            <strong>Medianos:</strong> 6-9 meses<br>
+                            <strong>Largos:</strong> hasta 10 meses
+                        </div>
+                    </div>
+                    <div class="stat-box" style="padding: 60px 40px;">
+                        <div style="font-size: 4em; margin-bottom: 20px;">💰</div>
+                        <div class="stat-label" style="font-size: 1.8em; margin-bottom: 25px;">Costos</div>
+                        <div style="font-size: 1.3em; line-height: 2;">
+                            <strong>Inscripción:</strong><br>Q50-Q200<br>
+                            <strong>Mensualidad:</strong><br>Q50-Q200
+                        </div>
+                    </div>
+                    <div class="stat-box" style="padding: 60px 40px;">
+                        <div style="font-size: 4em; margin-bottom: 20px;">📋</div>
+                        <div class="stat-label" style="font-size: 1.8em; margin-bottom: 25px;">Requisitos</div>
+                        <div style="font-size: 1.3em; line-height: 2;">
+                            Ser originario/residente<br>
+                            Mínimo 3ro. básico<br>
+                            Edad mínima 14 años
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Evaluación y Conclusión -->
+        <div class="slide">
+            <div class="slide-content">
+                <h2 class="slide-title">Evaluación y Conclusión</h2>
+                <div class="evaluation-highlight">
+                    <div class="eval-title">Evaluación Conferencia</div>
+                    <div class="eval-score">9.15/10</div>
+                    <div class="eval-subtitle">73% Excelente</div>
+                </div>
+                
+                <div style="background: #f8f9fa; padding: 50px; border-radius: 20px; margin-bottom: 30px;">
+                    <h3 style="color: #667eea; font-size: 2.5em; margin-bottom: 30px; text-align: center;">💬 Comentarios</h3>
+                    <div style="font-size: 2em; text-align: center; color: #333; line-height: 1.8;">
+                        <strong>95% positivos</strong><br>
+                        <span style="font-size: 0.8em; color: #666;">(inspiracionales, educativos, emocionales)</span>
+                    </div>
+                </div>
+                
+                <h3 style="color: #667eea; font-size: 2.2em; margin-bottom: 25px;">📊 Diferencias Clave</h3>
+                <ul class="custom-list">
+                    <li><strong>Por género:</strong> mujeres → oficios tradicionales; hombres → tecnología</li>
+                    <li><strong>Por centro:</strong> IMBA mayor expectativa académica; Telesecundaria Jaibalito mayor valoración tecnológica</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Slide 15: Cierre -->
+        <div class="slide slide-portada with-background">
+            <div class="slide-content portada-content" style="background: transparent; box-shadow: none; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <div style="width: 200px; height: 200px; margin: 0 auto 40px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 15px 50px rgba(0,0,0,0.2); overflow: hidden; padding: 16px;">
+                    <img src="logo.png" alt="CECAP Logo" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.style.display='none'; this.parentElement.innerHTML='🎓';">
+                </div>
+                <h1 style="font-size: 5em; color: white; font-weight: 800; margin-bottom: 30px; text-shadow: 2px 2px 10px rgba(0,0,0,0.6);">¡Gracias!</h1>
+                <p style="font-size: 1.8em; color: white; font-weight: 600; text-align: center; line-height: 1.6; text-shadow: 1px 1px 6px rgba(0,0,0,0.5);">Construyendo Futuro<br>Formación Técnica y Vocacional de Calidad</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles de Navegación -->
+    <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">←</button>
+        <div class="slide-counter">
+            <span id="currentSlide">1</span> / <span id="totalSlides">15</span>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">→</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progressFill = document.getElementById('progressFill');
+        const currentSlideSpan = document.getElementById('currentSlide');
+        const totalSlidesSpan = document.getElementById('totalSlides');
+        
+        // Touch/Swipe variables
+        let touchStartX = 0;
+        let touchEndX = 0;
+        let touchStartY = 0;
+        let touchEndY = 0;
+        const minSwipeDistance = 50;
+        
+        totalSlidesSpan.textContent = totalSlides;
+        
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    // Trigger animations when slide becomes active
+                    animateSlideContent(slide);
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            
+            // Update progress bar with animation
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressFill.style.transition = 'width 0.5s ease';
+            progressFill.style.width = progress + '%';
+            
+            // Update counter with fade effect
+            currentSlideSpan.style.transition = 'opacity 0.2s';
+            currentSlideSpan.style.opacity = '0';
+            setTimeout(() => {
+                currentSlideSpan.textContent = currentSlide + 1;
+                currentSlideSpan.style.opacity = '1';
+            }, 200);
+        }
+        
+        function animateSlideContent(slide) {
+            // Animate stat boxes
+            const statBoxes = slide.querySelectorAll('.stat-box');
+            statBoxes.forEach((box, index) => {
+                box.style.animation = 'none';
+                setTimeout(() => {
+                    box.style.animation = `scaleIn 0.6s ease-out ${index * 0.1}s backwards`;
+                }, 10);
+            });
+            
+            // Animate skill bars
+            const skillBars = slide.querySelectorAll('.skill-bar-fill');
+            skillBars.forEach((bar, index) => {
+                const targetWidth = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.transition = `width 1s ease-out ${index * 0.1}s`;
+                    bar.style.width = targetWidth;
+                }, 300);
+            });
+            
+            // Animate course cards
+            const courseCards = slide.querySelectorAll('.course-card-large');
+            courseCards.forEach((card, index) => {
+                card.style.animation = 'none';
+                setTimeout(() => {
+                    card.style.animation = `scaleIn 0.6s ease-out ${index * 0.15}s backwards`;
+                }, 10);
+            });
+            
+            // Animate program cards
+            const programCards = slide.querySelectorAll('.program-card');
+            programCards.forEach((card, index) => {
+                card.style.animation = 'none';
+                setTimeout(() => {
+                    card.style.animation = `fadeInUp 0.6s ease-out ${index * 0.1}s backwards`;
+                }, 10);
+            });
+        }
+        
+        function changeSlide(direction) {
+            currentSlide += direction;
+            
+            if (currentSlide < 0) {
+                currentSlide = 0;
+                // Add bounce effect when at start
+                const container = document.querySelector('.presentation-container');
+                container.style.transform = 'translateX(20px)';
+                setTimeout(() => {
+                    container.style.transition = 'transform 0.3s ease';
+                    container.style.transform = 'translateX(0)';
+                }, 100);
+            } else if (currentSlide >= totalSlides) {
+                currentSlide = totalSlides - 1;
+                // Add bounce effect when at end
+                const container = document.querySelector('.presentation-container');
+                container.style.transform = 'translateX(-20px)';
+                setTimeout(() => {
+                    container.style.transition = 'transform 0.3s ease';
+                    container.style.transform = 'translateX(0)';
+                }, 100);
+            }
+            
+            updateSlides();
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                changeSlide(-1);
+            } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault();
+                changeSlide(1);
+            } else if (e.key === 'Home') {
+                currentSlide = 0;
+                updateSlides();
+            } else if (e.key === 'End') {
+                currentSlide = totalSlides - 1;
+                updateSlides();
+            }
+        });
+        
+        // Touch/Swipe support
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+        
+        function handleSwipe() {
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            
+            // Check if horizontal swipe is more significant than vertical
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                if (Math.abs(deltaX) > minSwipeDistance) {
+                    if (deltaX > 0) {
+                        // Swipe right - go to previous slide
+                        changeSlide(-1);
+                    } else {
+                        // Swipe left - go to next slide
+                        changeSlide(1);
+                    }
+                }
+            }
+        }
+        
+        // Mouse wheel support
+        let wheelTimeout;
+        document.addEventListener('wheel', (e) => {
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(() => {
+                if (e.deltaY > 0) {
+                    changeSlide(1);
+                } else if (e.deltaY < 0) {
+                    changeSlide(-1);
+                }
+            }, 150);
+        }, { passive: true });
+        
+        // Click on progress bar to jump to slide
+        document.querySelector('.progress-bar').addEventListener('click', (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percentage = x / rect.width;
+            currentSlide = Math.floor(percentage * totalSlides);
+            if (currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+            updateSlides();
+        });
+        
+        // Add pulse animation to navigation buttons
+        const navButtons = document.querySelectorAll('.nav-btn');
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.style.animation = 'pulse 0.3s ease';
+                setTimeout(() => {
+                    this.style.animation = '';
+                }, 300);
+            });
+        });
+        
+        // Fullscreen toggle on F key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'f' || e.key === 'F') {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+        });
+        
+        // Initialize
+        updateSlides();
+        
+        // Add subtle parallax effect to portada
+        document.addEventListener('mousemove', (e) => {
+            const portadaSlide = document.querySelector('.slide-portada.active');
+            if (portadaSlide) {
+                const x = (e.clientX / window.innerWidth - 0.5) * 20;
+                const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                const logo = portadaSlide.querySelector('.portada-logo');
+                if (logo) {
+                    logo.style.transform = `translate(${x}px, ${y}px)`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
